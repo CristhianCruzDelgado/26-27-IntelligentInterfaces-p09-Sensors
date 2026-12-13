@@ -810,6 +810,7 @@ GameObject:
   - component: {fileID: 1335674776}
   - component: {fileID: 1335674775}
   - component: {fileID: 1335674774}
+  - component: {fileID: 1335674778}
   m_Layer: 0
   m_Name: Plane
   m_TagString: Untagged
@@ -817,6 +818,22 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &1335674778
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1335674773}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fbfcaada96c848789309bda72f7b886e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  tamanoCasilla: 1
+  casillasPorLado: 100
+  colorA: {r: 1, g: 1, b: 1, a: 1}
+  colorB: {r: 0.2, g: 0.2, b: 0.2, a: 1}
 --- !u!64 &1335674774
 MeshCollider:
   m_ObjectHideFlags: 0

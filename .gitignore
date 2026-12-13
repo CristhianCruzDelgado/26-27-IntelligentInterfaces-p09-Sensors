@@ -1,0 +1,5 @@
+# Ignorar todo dentro de unity-project excepto Assets, Packages y ProjectSettings
+/unity-project/*
+!/unity-project/Assets/
+!/unity-project/Packages/
+!/unity-project/ProjectSettings/

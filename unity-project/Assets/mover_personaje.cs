@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 public class mover_personaje : MonoBehaviour
 {
@@ -7,12 +8,12 @@ public class mover_personaje : MonoBehaviour
     private float velocidadMaxima = 4f;
     private float zonaMuerta = 0.1f;
     private float inclinacionNeutra = -0.5f;
-    private float latitudMinima = -90f;
-    private float latitudMaxima = 90f;
-    private float longitudMinima = -180f;
-    private float longitudMaxima = 180f;
-    private float segundosParaMorir = 5f;
-    private float umbralSalto = 0.8f;
+    [SerializeField] private float latitudMinima = -90f;
+    [SerializeField] private float latitudMaxima = 90f;
+    [SerializeField] private float longitudMinima = -180f;
+    [SerializeField] private float longitudMaxima = 180f;
+    [SerializeField] private float segundosParaMorir = 5f;
+    [SerializeField] private float umbralSalto = 0.8f;
     private bool dentroDeZona = false;
     private bool muerto = false;
     private float tiempoFuera = 0f;
@@ -20,12 +21,50 @@ public class mover_personaje : MonoBehaviour
     private Vector3 gravedad;
     private Vector3 distanciaCamara;
 
+    private void Awake()
+    {
+        // El modelo hijo (Player-URP) trae los scripts de control del paquete RFA
+        // (Movement + CharacterController, Aiming, Combat...). Pisan la posicion y la
+        // rotacion que ponemos en "Personaje", asi que los desactivamos.
+        foreach (MonoBehaviour script in GetComponentsInChildren<MonoBehaviour>())
+        {
+            if (script.GetType().Namespace == "Retro.ThirdPersonCharacter")
+            {
+                script.enabled = false;
+            }
+        }
+
+        CharacterController controlador = GetComponentInChildren<CharacterController>();
+        if (controlador != null)
+        {
+            controlador.enabled = false;
+        }
+
+        // El Animator que mueve el modelo es el de Player-URP (tiene Avatar y controlador).
+        // El de "Personaje" no tiene Avatar y no anima nada, asi que se desactiva.
+        // El del FBX (RFA_Model) tiene Avatar pero no controlador: se ignora.
+        animator = BuscarAnimator(transform);
+        Animator propio = GetComponent<Animator>();
+        if (propio != null && propio != animator)
+        {
+            propio.enabled = false;
+        }
+    }
+
+    public static Animator BuscarAnimator(Transform raiz)
+    {
+        foreach (Animator candidato in raiz.GetComponentsInChildren<Animator>())
+        {
+            if (candidato.avatar != null && candidato.runtimeAnimatorController != null)
+            {
+                return candidato;
+            }
+        }
+        return raiz.GetComponentInChildren<Animator>();
+    }
+
     private void Start()
     {
-        if (animator == null)
-        {
-            animator = GetComponentInChildren<Animator>();
-        }
 
         if (camara != null)
         {
@@ -108,7 +147,9 @@ public class mover_personaje : MonoBehaviour
 
         if (dentroDeZona)
         {
-            lateral = AplicarZonaMuerta(Input.acceleration.x);
+            // Input.acceleration va en ejes del movil en vertical. En LandscapeLeft
+            // el eje x de la pantalla corresponde al -y del dispositivo.
+            lateral = AplicarZonaMuerta(-Input.acceleration.y);
             avance = AplicarZonaMuerta(-(Input.acceleration.z - inclinacionNeutra));
         }
 
@@ -117,7 +158,8 @@ public class mover_personaje : MonoBehaviour
 
         transform.Translate(movimiento * velocidadMaxima * Time.deltaTime);
 
-        animator.SetFloat("Velocidad", movimiento.magnitude);
+        animator.SetFloat("InputX", movimiento.x);
+        animator.SetFloat("InputY", movimiento.z);
     }
 
     private float AplicarZonaMuerta(float valor)
@@ -154,7 +196,12 @@ public class mover_personaje : MonoBehaviour
 
     private void ComprobarAtaque()
     {
-        bool toque = Input.touchCount > 0 && Input.GetTouch(0).phase == TouchPhase.Began;
+        // Con el Input System activo, Input.GetTouch puede no recibir los toques:
+        // se lee la pantalla tactil del Input System y, como respaldo, el clic
+        // (Android convierte el toque en clic y sirve tambien en el editor).
+        bool toque = (Touchscreen.current != null &&
+                      Touchscreen.current.primaryTouch.press.wasPressedThisFrame) ||
+                     Input.GetMouseButtonDown(0);
 
         if (toque && !muerto)
         {

@@ -14,8 +14,9 @@ public class mirar_norte : MonoBehaviour
 
         PedirPermisos();
 
-        animator = GetComponentInChildren<Animator>();
+        animator = mover_personaje.BuscarAnimator(transform);
         animator.applyRootMotion = false;
+        Input.compass.enabled = true;
         animator.Play("Idle");
 
         objetivo = transform.rotation;
@@ -67,6 +68,8 @@ public class mirar_norte : MonoBehaviour
     {
         if (Input.location.status == LocationServiceStatus.Running)
         {
+            // trueHeading ya se mide respecto a la parte superior de la pantalla en la
+            // orientacion actual (LandscapeLeft), asi que se usa tal cual.
             objetivo = Quaternion.Euler(0f, -Input.compass.trueHeading, 0f);
         }
     }
